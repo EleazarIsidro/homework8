@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-
+use Illuminate\Support\Facades\Mail;
+use App\Mail\LoginAlertMail;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,9 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        // INYECTAMOS EL ENVÍO DE ALERTA DE LOGIN AQUÍ:
+        Mail::to($request->user()->email)->send(new LoginAlertMail($request->user()));
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
